@@ -14,7 +14,7 @@
  * Nothing is stored here. Delivery goes through a single seam, `ReportSink`, so the
  * user's pick among ⓐ mail API / ⓑ log-only / ⓒ KV store is one implementation swap.
  * Until one is chosen the default sink is `unconfiguredSink`, which makes the route
- * answer 503 — the app treats any non-204 as "fall back to the mail app", so shipping
+ * answer 503 — the app treats anything other than 2xx or 429 as "fall back to the mail app", so shipping
  * this route before a sink exists changes nothing for users.
  */
 
