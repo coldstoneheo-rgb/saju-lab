@@ -4,7 +4,7 @@
  * Why this exists: Play's AI-Generated Content policy asks that users can report
  * offensive output "without needing to exit the app". Today the app hands the report
  * to a mail app (leaves the app). This route lets the app finish the report in-app.
- * Design: baby-naming-ai `docs/DESIGN-2026-1205-report-server-path.md`.
+ * Delivery stays off until the operator picks a sink (see `ReportSink` below).
  *
  * Data minimisation is the contract: the body may only carry a reason code, the app
  * version, an on-device result number and at most one hanja character. No free text,
