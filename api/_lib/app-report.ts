@@ -31,7 +31,11 @@ export interface AppReport {
 const ALLOWED_KEYS = new Set(["reason", "appVersion", "sessionId", "char"]);
 /** Matches the app's `appVersionLabel`: "2.17 (28)". */
 const APP_VERSION = /^\d{1,3}(\.\d{1,3}){1,2} \(\d{1,6}\)$/;
-/** CJK Unified Ideographs incl. Ext A and the compatibility block — one code point. */
+/**
+ * CJK Unified Ideographs incl. Ext A and the compatibility block — one BMP code point.
+ * Ext B and above (surrogate pairs) are rejected on purpose: the app's name-hanja table is BMP;
+ * a report on such a character still reaches the inbox through the app's mail fallback.
+ */
 const HANJA = /^[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]$/u;
 
 export type ValidateResult = { ok: true; report: AppReport } | { ok: false; field: string };
@@ -43,7 +47,8 @@ export function validateReport(body: unknown): ValidateResult {
   const o = body as Record<string, unknown>;
   for (const key of Object.keys(o)) {
     if (!ALLOWED_KEYS.has(key)) {
-      return { ok: false, field: key };
+      // Fixed label — do not echo caller-chosen key names back.
+      return { ok: false, field: "unknown_key" };
     }
   }
   if (typeof o.reason !== "string" || !(REPORT_REASONS as readonly string[]).includes(o.reason)) {
@@ -92,7 +97,11 @@ export function reportText(r: AppReport): string {
   ].join("\n");
 }
 
-/** The one swap point for ⓐ / ⓑ / ⓒ. Must throw on failure so the route can answer 502 and the app falls back to mail. */
+/**
+ * The one swap point for ⓐ / ⓑ / ⓒ. Must throw on failure so the route can answer 502 and the app falls back to mail.
+ * The route gives `deliver` DELIVER_TIMEOUT_MS (6 s) and answers 502 after that; an implementation should also abort
+ * its own request by then, or a late success can duplicate the app's mail fallback.
+ */
 export interface ReportSink {
   readonly configured: boolean;
   deliver(subject: string, text: string): Promise<void>;
