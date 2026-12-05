@@ -30,6 +30,7 @@
 |---|---|---|---|
 | `POST /api/app/gemini-generate` | Gemini `generateContent` 게이트웨이. 모델은 서버가 고정(`GEMINI_MODEL`, 기본 `gemini-3.5-flash`). ※ prod env 값은 별도 — 10-15 관찰 `gemini-3.6-flash`(`docs/handoffs/HO-2026-1015-saju-explicit-provider-interlock-01-REPORT.md:35`), 확인 = 사용자(Vercel env). 본문에 `provider: "claude"`가 있으면 Claude 경로(아래) | 없음 | IP당 20회 / 5분 (두 경로 공유) |
 | `POST /api/app/saju-pillars` | `/api/saju-pillars`와 **동일 계약**, 키 게이트만 없음 | 없음 | IP당 30회 / 5분 |
+| `POST /api/app/report` | 첫이름 앱 안 신고 접수(draft · 2026-12-05). 본문 = `reason`(OFFENSIVE·WRONG·OTHER) · `appVersion` · `sessionId?` · `char?`(한자 1자)만 — 다른 키는 400. 저장 0, 전달은 `ReportSink` 한 자리(ⓐ 메일 API / ⓑ 로그 / ⓒ KV 중 사용자 선택 전엔 `unconfiguredSink` → 503 → 앱은 메일 앱으로 폴백). 200 전달 · 415 JSON 아님(브라우저 단순 요청 차단) · 502 전달 실패 · 6초 상한 · 503 미설정 또는 전체 상한 초과 | 없음 | IP당 5회 / 24시간(IPv6는 /64) + 전체 50회 / 24시간 — **인스턴스당 최선 노력 · 재활용되면 0부터, 24시간 보장 아님** |
 
 `gemini-generate`는 성공 응답을 **그대로** 돌려준다. 이미 배포된 앱이 표준
 `generateContent` 응답을 파싱하므로 여기서 모양을 바꾸면 조용한 계약 파기가 된다.
