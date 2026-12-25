@@ -4,6 +4,21 @@
 > 규약 전문: life-coordinator `docs/WORKLOG_PROTOCOL.md`. 상세 세션로그는 `docs/PROGRESS.md`.
 
 ---
+date: 2026-12-25
+project: saju-lab
+agent: claude-code (Opus 5.6, LC TASK-2026-1225 «24칸 + 3단 시험까지» · 세션 dc15ccf4)
+summary: 미리 쓴 AI 글의 칸 열쇠 · 검사기 · 24칸 두 판 · 사람 견줌지 · 3단 시험 도구 — draft PR 넷, 머지 0
+status: on_track
+progress: "사람 견줌 직전까지 (근거: #152 · #153 · #154 · #155 draft · npm run verify EXIT 0 넷 모두 · 웹 묶음 sha256이 main과 같음 · 유료 호출 0)"
+changes: ["#152 vite 7.3.8(잠금 파일)", "#153 칸 열쇠 · 깃발 일곱 · 오행 동점", "#154 AI 정책 범위 · REPORT", "#155 글 표의 꼴과 검사기"]
+next: "어른 다섯에게 견줌지 1회차를 보내고 답을 모아 셈하기(중단일 01-31)"
+blockers: "배포 동결 02-28 · 어른 다섯과 노트북의 Gemini 열쇠는 사용자 손"
+learning_need: "이어 붙인 글을 같은 정성으로 쓰면 새 글과의 차이가 줄어든다(Claude 심판 51 / 80) — 사람 눈으로도 그런지"
+---
+## 의미
+«LLM이 미리 쓴 풀이가 지금 글보다 나은가»를 사람 눈으로 잴 준비가 끝났다. 검사기는 에둘러 한 말을 다 잡지 못해, 싣기 전에 뜻을 읽는 둘째 검사와 사람 읽기가 필요하다는 것이 드러났다. 견줌에서 이기면 3월에 120칸으로 넓히고, 지면 접는다.
+
+---
 date: 2026-11-26
 project: saju-lab
 agent: claude-code (Opus 5.5, LC TASK-2026-1127 · saju-lab-b6)

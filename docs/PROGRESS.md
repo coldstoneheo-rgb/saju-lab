@@ -21,6 +21,7 @@
 ## 작업 로그
 | 날짜 | 내용 | 검증 |
 |------|------|------|
+| 2026-12-25 | LC TASK-2026-1225 «24칸 + 3단 시험까지»: 칸 열쇠 · 검사기 · AI 정책 문서 · 24칸 두 판과 견줌지(레포 밖) — draft PR #152 ~ #155, 머지 0. 상세 = `docs/handoffs/TASK-2026-1225-saju-tier-24cells-REPORT.md` | `npm run verify` EXIT 0(넷) |
 | 2026-06-20 | 클로드코드 하네스 구조 도입(CLAUDE.md, .claude/agents·skills·commands, settings, 본 상태 파일) — PR #52 | `npm run verify` 통과 |
 | 2026-06-20 | PR #52 리뷰 반영: Bash 권한 규칙 `:*`→`+공백 와일드카드`(제품 생성 settings.local.json 근거 검증), vite 7.3.3→7.3.5(audit high 권고 해소) | CI green, 리뷰 스레드 resolved |
 | 2026-06-20 | PR #52 머지(main `9c6fcf7`), 원격·로컬 브랜치 정리, 구식 `codex/phase6a` 로컬 브랜치 삭제, main 동기화 | — |

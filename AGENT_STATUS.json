@@ -1,11 +1,15 @@
 {
   "project": "saju-lab",
-  "as_of": "2026-11-26T21:45:00+09:00",
-  "head": "73c2fd2 (#149 squash, main 2026-11-26) = 프로덕션 배포 SHA success · 첫 화면 200",
-  "phase": "유료 3블록 뜻풀이(한눈에 + 카드 2개 · 결론/뜻/근거) 프로덕션 — 다음 회차 = 뜻풀이 후속(가 격·갈래 생활 말 · 나 비교 줄 두 문장 · 다 조후 까닭/비겁 예외)",
-  "working_on": "IDLE — TASK-2026-1127 교차 안내 닫음(기록 PR)",
-  "waiting_on": "[LC] 다음 발주 · 배포 동결 12-01 ~ 02-28 · [사용자] 결제 오픈 시 F3 A안 재개",
+  "as_of": "2026-12-25T14:10:00+09:00",
+  "head": "671aacd (main, 변경 없음) · 프로덕션 = 73c2fd2 (#149)",
+  "phase": "미리 쓴 AI 글 24칸 시험 — 사람 견줌 직전 (TASK-2026-1225)",
+  "working_on": "IDLE — TASK-2026-1225 닫음. draft PR 넷(#152 ← #153 ← #155 · #152 ← #154), 머지 0. 인계 docs/handoffs/TASK-2026-1225-saju-tier-24cells-HANDOFF.md",
+  "waiting_on": "[사용자] 어른 다섯의 견줌 답 · 운영 모델 한 번(LC가 노트북에서) · 조각 3은 사용자가 다시 정함 · 배포 동결 ~ 02-28",
   "recent": [
+    {
+      "at": "2026-12-25",
+      "what": "TASK-2026-1225: 칸 열쇠 · 깃발 일곱 · 동점(#153) · 글 표의 꼴과 검사기(#155) · AI 정책 문서(#154) · vite 7.3.8(#152). 24칸 × 두 판 48편과 견줌지는 레포 밖 ~/saju-trial-1225/. 특징 세 번 같음 22/24 ×2 · 검사기 처음 보는 묶음 Opus 29·29·30 / Sonnet 27·26·27 · 둘째 눈 45/46 오탐 0/48 · Claude 심판(참고) 새 글 51/80 · 3단 30/40. 유료 호출 0. REPORT docs/handoffs/TASK-2026-1225-saju-tier-24cells-REPORT.md"
+    },
     {
       "at": "2026-11-26",
       "what": "TASK-2026-1127: 교차 안내 2줄(첫이름 Play+UTM · 팩폭관상 minion) #149 머지 73c2fd2 → 프로덕션 배포 SHA 일치 success · 200 · 360 캡처 일치. 자리 = 투명성 노트 다음 · 유료 미리보기 앞. critic 2회 PASS 9/10 · LC PASS · 사용자 직접 «머지해.». REPORT docs/handoffs/TASK-2026-1127-saju-cross-promo-REPORT.md"
@@ -104,6 +108,7 @@
     }
   ],
   "next_actions": [
+    "견줌 답을 모아 `node tools/tally.mjs human` · `tier3`로 셈 → 두 회차 합격이면 3월에 조각 3을 여쭘, 01-31까지 못 넘으면 접음",
     "[배포] #147 프로덕션 반영(e66b052 2026-11-20 success). 배포 동결 12-01~02-28",
     "유료 3블록 뜻풀이 후속 — REPORT §4 인계(가 격·다섯 갈래 생활 말: 원문 직접 확인한 문헌만 · 나 «방식끼리 비교» 줄 두 문장 + 글자 이름 풀이 · 다 봄·가을 조후 까닭 펼침 · 방식 정의 줄 비겁 예외 · dedupeMeaning 빈 뜻 줄 · 단언 없는 조각 약 10개)",
     "S-YNY 2행 GOLDEN-PILLARS 선등록(getLunCalInfo) → 8a 편입 + toHaveLength(50) 제거 — 사용자 (a) 결정 뒤 (11-05 확인: 미착수, GOLDEN-PILLARS에 S-YNY 행 0 · golden-strength-factors.test.ts:76 toHaveLength(50) 그대로)",

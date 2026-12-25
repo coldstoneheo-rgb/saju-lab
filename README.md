@@ -25,7 +25,7 @@ The app focuses on interpretation-first reports rather than simple fortune messa
 
 ### ✅ Key Features
 - 📅 Automated Four Pillars calculation based on standard calendrical rules
-- 🧠 AI-assisted interpretation with human-readable explanation reports
+- 🧠 Rules-based, human-readable explanation reports (no AI-written text is shipped today)
 - 🎯 Free daily/monthly insights with premium subscription-based detailed reports
 - 🌍 Scalable architecture for global (English/Korean) service expansion
 
@@ -42,7 +42,7 @@ Saju Lab은 전통 명리학(사주)을 기반으로, 현대적인 데이터 해
 
 ### ✅ 주요 특징
 - 📅 표준 절기 기준 사주 계산
-- 🧠 AI 기반 해설 보조 + 설명형 리포트 제공
+- 🧠 규칙 기반 설명형 리포트 제공 (지금 화면에 AI가 쓴 글은 없습니다)
 - 🎯 무료 콘텐츠 + 구독형 프리미엄 리포트 모델
 - 🌍 글로벌 서비스 확장을 고려한 설계
 
