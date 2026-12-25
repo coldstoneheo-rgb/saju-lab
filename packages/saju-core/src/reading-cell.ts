@@ -14,7 +14,8 @@ import type { BirthInput, FiveElement, FiveElementDistribution, PillarsResult } 
 export type ReadingCell = `${Stem}-${Branch}`;
 
 /** 일간 10 × 월지 12 = 120, 일간 차례 → 월지 차례. */
-export const READING_CELLS: readonly ReadingCell[] = STEMS.flatMap((stem) => BRANCHES.map((branch): ReadingCell => `${stem}-${branch}`));
+// PURE 표시 = 아무도 부르지 않는 동안 웹 묶음에서 빠지게(화면 묶음 불변).
+export const READING_CELLS: readonly ReadingCell[] = /* @__PURE__ */ STEMS.flatMap((stem) => BRANCHES.map((branch): ReadingCell => `${stem}-${branch}`));
 
 /**
  * 칸 열쇠 = 일간 × 월지. 시주를 읽지 않으므로 같은 연 · 월 · 일주면 시각을 몰라도 같은 칸이다.
@@ -68,14 +69,14 @@ export function readingFlagsOfChart(pillars: PillarsResult, birthKst: ParsedBirt
 }
 
 /** 시각을 모를 때 대어 볼 그날의 시각들 — 삼십 분마다, 그리고 하루의 끝. */
-const DAY_TIMES: readonly string[] = [
+const dayTimes = (): string[] => [
   ...Array.from({ length: 48 }, (_, slot) => `${String(slot >> 1).padStart(2, "0")}:${slot % 2 ? "30" : "00"}`),
   "23:59"
 ];
 
 /** 시각을 모르는 입력이 그날 가질 수 있는 명식들. 엔진이 받지 않는 시각(서머타임으로 건너뛴 시각 등)은 뺀다. */
 function possibleCharts(input: BirthInput): Array<{ pillars: PillarsResult; birthKst: ParsedBirthDateTime }> {
-  return DAY_TIMES.flatMap((birthTime) => {
+  return dayTimes().flatMap((birthTime) => {
     const timed = { ...input, birthTime };
     try {
       return [{ pillars: calculatePillars(timed), birthKst: resolveBirthKst(timed) }];
