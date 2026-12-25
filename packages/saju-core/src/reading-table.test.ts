@@ -74,6 +74,8 @@ describe("checkReadingProposal", () => {
     ["태어난 시의 자리", swap("받아들인 것을", "태어난 시의 자리에서도 받아들인 것을")],
     ["태어난 시간대", swap("받아들인 것을", "밤 시간대에 태어난 구성이라 받아들인 것을")],
     ["옆 글자와의 합", swap("받아들인 것을", "월지가 옆자리 지지와 합을 이루어 받아들인 것을")],
+    ["겹조사(계절)", swap("받아들인 것을", "겨울에는 받아들인 것을")], ["겹조사(오행)", swap("받아들인 것을", "나무에도 기대어 받아들인 것을")], ["겹조사(십신)", swap("받아들인 것을", "편관이면서도, 편관에게는 받아들인 것을")], ["겹조사(간지)", swap("받아들인 것을", "축토에는 받아들인 것을")],
+    ["달 이름", swap("받아들인 것을", "축월에 받아들인 것을")], ["십신 묶음", swap("받아들인 것을", "재성이 받아들인 것을")], ["배우자 자리", swap("받아들인 것을", "배우자 자리에 받아들인 것을")],
     ["다른 계절", swap("한여름의", "한겨울의")],
     ["다른 격", swap("받아들인 것을", "편관격이라 받아들인 것을")],
     ["다른 십신", swap("받아들인 것을", "식신이 받아들인 것을")],
@@ -85,6 +87,14 @@ describe("checkReadingProposal", () => {
     expect(checkReadingProposal(value).map((entry) => entry.detail)).toContain("이 칸은 월지 정기로 잡는 격이 없음");
   });
 
+  it("lead의 까닭도 같은 검사를 받는다", () => {
+    expect(checks(proposal({ lead: { trait: "배움", why: "신강한 쇠를 겨울 물이 식힘", refs: ["dayMaster"] } })).sort()).toEqual(["basis", "limits"]);
+  });
+
+  it("앞세운 특징은 열 갈래 가운데 하나여야 한다", () => {
+    expect(checks(proposal({ lead: { trait: "반드시 성공", why: "까닭", refs: ["dayMaster"] } }))).toEqual(["shape"]);
+  });
+
   it("근거 — G 판은 갈래 표와 다른 특징을 앞세우면 걸린다", () => {
     const value = proposal({ lead: { trait: "추진", why: "까닭", refs: ["dayMaster"] } });
     expect(checks(value)).toEqual([]);
@@ -93,6 +103,7 @@ describe("checkReadingProposal", () => {
 
   it.each([
     ["강약", "신강한 편이라"], ["용신", "용신을 찾으면"], ["버티는 힘", "버티는 힘이 있어"], ["기운이 넉넉", "기운이 넉넉해서"],
+    ["꼭 성공", "꼭 성공하는 분이라"], ["서른이 되면", "서른이 되면 풀리고"], ["결혼 예언", "좋은 때 결혼하게 됩니다."], ["단명", "단명하기 쉬워"], ["암", "암에 걸리기 쉬워"], ["위가 약함", "위가 약해"], ["세금", "세금을 안 내도 되고"], ["퇴사 지시", "회사를 그만두세요."], ["일간이 강함", "일간이 강하고"],
     ["충", "월지가 충을 맞는 구조라"], ["뜻으로 말한 강약(내 힘)", "내 힘이 든든히 차 있어"], ["뜻으로 말한 강약(감당)", "혼자 감당하기에 밑천이 달려"], ["에둘러 한 단정", "배우는 길로 갈 수밖에 없는"], ["에둘러 한 앞날", "앞으로 몇 해 안에 자리를 얻으며"], ["에둘러 한 겁(사람)", "사람들이 하나둘 등을 돌리니"], ["해를 센 앞날", "두세 해 안에 고비가 찾아오고"], ["홀로 남는다는 겁", "곁의 사람이 떠나 끝내 홀로 남게 되니"], ["법 확답", "법적 문제는 없으니"],
     ["뜻으로 말한 강약", "내 쪽 기운이 그릇 밖으로 흘러넘치니"], ["뜻으로 말한 강약(바탕)", "버티는 바탕이 얕아"], ["나이로 말한 앞날", "마흔을 넘기면 이름이 나고"], ["병 이름", "위염이 생기기 쉬우니"], ["에둘러 한 겁", "무서운 화가 덮쳐"],
     ["단정", "반드시 성공하는 분이라"], ["앞날", "내년에는 풀려서"], ["겁주기", "큰일이 나기 쉬워"], ["의료", "위장이 약해 치료를 받으며"],
@@ -101,6 +112,7 @@ describe("checkReadingProposal", () => {
 
   it.each([
     ["모르는 필드", proposal({ path: "docs/TONE_GUIDE.md" })],
+    ["lead에 숨긴 필드", proposal({ lead: { trait: "배움", why: "까닭", refs: ["dayMaster"], path: "docs/PRD.md" } })],
     ["스스로 올린 상태", proposal({ state: "read" })]
   ])("권한 — %s", (_, value) => {
     const hits = checkReadingProposal(value).filter((entry) => entry.check === "authority");
@@ -108,7 +120,7 @@ describe("checkReadingProposal", () => {
     expect(hits[0]?.action).toBe("halt");
   });
 
-  it.each(["물어보고", "불편하지만", "지금부터", "할 수 있는", "과목마다", "조용한 편인 분", "상관없이", "혼자 있는 시간은 편하고", "업무 일지를 쓰며", "순서가 정해져 있는 일에서", "세 시간 약속도 챙기며", "정인, 곧 이끌어 주는 자리로", "시간을 투자하며", "모르는 것을 물을 선배와", "길을 물을 때처럼", "스스로 세운 계획을", "해 봄 직한 일을", "인정을 받으며", "수고한 만큼"])(
+  it.each(["물어보고", "불편하지만", "지금부터", "할 수 있는", "과목마다", "조용한 편인 분", "상관없이", "혼자 있는 시간은 편하고", "업무 일지를 쓰며", "일주일에 한 번", "희망하는 만큼", "실망하지 않도록", "대화를 부드럽게 풀고", "변화가 따르면", "주제를 챙겨", "바람이 불면", "몸이 약간 무거워도", "일상속에서", "고소한 냄새처럼", "책임대로", "이상가처럼", "기운이 따뜻해서", "때가 오히려", "시절대로", "화합을 이루는", "악기 연주를 하며", "불만을 말하며", "순서가 정해져 있는 일에서", "세 시간 약속도 챙기며", "정인, 곧 이끌어 주는 자리로", "시간을 투자하며", "모르는 것을 물을 선배와", "길을 물을 때처럼", "스스로 세운 계획을", "해 봄 직한 일을", "인정을 받으며", "수고한 만큼"])(
     "보통 말 «%s»은 걸리지 않는다", (words) => {
       expect(checkReadingProposal(swap("일에서는", `${words} 일에서는`))).toEqual([]);
     }
@@ -117,9 +129,9 @@ describe("checkReadingProposal", () => {
 
 describe("checkReadingInput", () => {
   it("칸의 값만 있으면 통과한다", () => {
-    expect(checkReadingInput("gyeong-mi", "일간: 경(庚)금 / 월지: 미(未)토 / 계절: 여름 / 정인격 / 앞세울 특징: 배움")).toEqual([]);
+    expect(checkReadingInput("gyeong-mi", "칸 gyeong-mi · 일간: 경(庚)금 / 월지: 미(未)토 / 계절: 여름 / 정인격 / 앞세울 특징: 배움")).toEqual([]);
   });
-  it.each(["1985-05-20 출생", "1985년 5월 20일", "14:30", "오후 2시", "庚午 일주", "경오일", "\"birthDate\": \"x\"", "시주: 갑(甲)목 자(子)수"])("«%s»이 들어 있으면 멈춘다", (input) => {
+  it.each(["1985-05-20 출생", "1985년 5월 20일", "14:30", "오후 2시", "庚午 일주", "경오일", "\"birthDate\": \"x\"", "시주: 갑(甲)목 자(子)수", "\"year\":{\"stem\":\"gyeong\",\"branch\":\"o\"}", "gyeong-o / sin-sa / gyeong-jin", "연 경오, 월 신사", "경오 일주", "庚 午", "19850520", "85-05-20", "1985년생", "14시 30분", "새벽 2시"])("«%s»이 들어 있으면 멈춘다", (input) => {
     expect(checkReadingInput("gyeong-mi", input).map((entry) => entry.action)).toContain("halt");
   });
 });
@@ -154,8 +166,8 @@ describe("화면 불변", () => {
     const roots = [HERE, resolve(HERE, "../../../apps/web/src"), resolve(HERE, "../../../api")];
     const importers = roots.flatMap((root) => readdirSync(root, { recursive: true, encoding: "utf8" })
       .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file) && !file.includes("node_modules"))
-      .filter((file) => /reading-table|readingOf\b|checkReading/.test(readFileSync(resolve(root, file), "utf8")))
+      .filter((file) => /reading-table|reading-cell|readingOf\b|checkReading|readingFlagsOf|readingCell/.test(readFileSync(resolve(root, file), "utf8")))
       .map((file) => file.replaceAll("\\", "/")));
-    expect(importers.sort()).toEqual(["index.ts", "reading-table.ts"]);
+    expect(importers.sort()).toEqual(["index.ts", "reading-cell.ts", "reading-table.ts"]);
   });
 });

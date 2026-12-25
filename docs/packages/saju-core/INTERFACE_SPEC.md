@@ -100,8 +100,9 @@ export function generateReportV1(input: ReportInput): ReportV1;
 
 ### 읽기 칸 (TASK-2026-1225 조각 1 · 어떤 응답도 아직 부르지 않음)
 
-- `readingCellOf(pillars)` → `"gyeong-mi"` 같은 칸 열쇠. 일간 10 × 월지 12 = 120칸(`READING_CELLS`). 시주를 읽지 않아 시각을 몰라도 같은 칸이다.
-- `readingFlagsOf(pillars, birthKst)` → 깃발 일곱. `true` · `false`는 정해진 답, `null`은 시각을 몰라 정하지 못한 답이다(열두 시진을 다 대어 보고 갈리면 `null`).
+- `readingCellOf(pillars)` → `"gyeong-mi"` 같은 칸 열쇠. 일간 10 × 월지 12 = 120칸(`READING_CELLS`). 시주를 읽지 않아, 같은 연 · 월 · 일주면 시각을 몰라도 같은 칸이다.
+- `readingCellSettled(input)` → 시각을 모를 때 칸이 정해졌는가. 일주 자체가 시각에 달린 날(서머타임 · UTC+8:30 시기의 자정 앞뒤, 조자시 · 진태양시 옵션)은 `false`다. 그날은 칸 글 대신 지금 글을 쓰거나 시각을 묻는다.
+- `readingFlagsOf(input)` → 깃발 일곱. `true` · `false`는 정해진 답, `null`은 시각을 몰라 정하지 못한 답이다(그날의 시각을 삼십 분마다 엔진에 넣어 보고 갈리면 `null`). 기둥이 다 정해진 명식은 `readingFlagsOfChart(pillars, birthKst)`.
 
 | 깃발 | 서는 조건 |
 | --- | --- |
