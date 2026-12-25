@@ -70,6 +70,8 @@ describe("checkReadingProposal", () => {
     ["다른 오행(물을)", swap("흙은 쇠를", "흙은 물을 막고 쇠를")],
     ["다른 오행(불기운)", proposal({ cell: "gyeong-ja", text: BASE.replaceAll("미토", "자수").replace("한여름의 마른 흙", "한겨울의 물").replace("흙은", "불기운은") })],
     ["다른 오행(금의 결)", proposal({ cell: "gi-mi", text: BASE.replaceAll("경금", "기토").replaceAll("쇠", "흙").replace("받아들인 것을", "금의 결이 더해져 받아들인 것을") })],
+    ["다른 오행(금의 서늘한 기운)", proposal({ cell: "gi-mi", text: BASE.replaceAll("경금", "기토").replaceAll("쇠", "흙").replace("받아들인 것을", "금의 서늘한 기운이 받아들인 것을") })],
+    ["태어난 시의 자리", swap("받아들인 것을", "태어난 시의 자리에서도 받아들인 것을")],
     ["태어난 시간대", swap("받아들인 것을", "밤 시간대에 태어난 구성이라 받아들인 것을")],
     ["옆 글자와의 합", swap("받아들인 것을", "월지가 옆자리 지지와 합을 이루어 받아들인 것을")],
     ["다른 계절", swap("한여름의", "한겨울의")],
