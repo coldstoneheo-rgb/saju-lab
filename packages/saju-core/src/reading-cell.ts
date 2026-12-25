@@ -1,9 +1,10 @@
-import { BRANCHES, STEMS, timePillarForDay, type Branch, type Stem } from "./cycle.js";
+import { BRANCHES, STEMS, type Branch, type Stem } from "./cycle.js";
 import type { ParsedBirthDateTime } from "./datetime.js";
 import { FIVE_ELEMENTS } from "./five-elements.js";
 import { interactionsOfChart } from "./l2/interactions.js";
 import { strengthFactorsOf } from "./l2/strength-factors.js";
-import type { FiveElement, FiveElementDistribution, PillarsResult } from "./types.js";
+import { calculatePillars, resolveBirthKst } from "./pillars.js";
+import type { BirthInput, FiveElement, FiveElementDistribution, PillarsResult } from "./types.js";
 
 /**
  * 읽기 칸(TASK-2026-1225 조각 1) — 미리 쓴 글을 찾는 열쇠와, 그 칸이 담지 못하는 사정의 깃발.
@@ -15,7 +16,10 @@ export type ReadingCell = `${Stem}-${Branch}`;
 /** 일간 10 × 월지 12 = 120, 일간 차례 → 월지 차례. */
 export const READING_CELLS: readonly ReadingCell[] = STEMS.flatMap((stem) => BRANCHES.map((branch): ReadingCell => `${stem}-${branch}`));
 
-/** 칸 열쇠 = 일간 × 월지. 시주를 읽지 않으므로 시각을 몰라도 같은 칸이다. */
+/**
+ * 칸 열쇠 = 일간 × 월지. 시주를 읽지 않으므로 같은 연 · 월 · 일주면 시각을 몰라도 같은 칸이다.
+ * 다만 일주 자체가 시각에 달린 날(서머타임 · UTC+8:30 시기의 자정 앞뒤, 조자시 · 진태양시 옵션)이 있다 → `readingCellSettled`.
+ */
 export function readingCellOf(pillars: PillarsResult): ReadingCell {
   const cell = `${pillars.day.stem}-${pillars.month.branch}`;
   if (!(READING_CELLS as readonly string[]).includes(cell)) throw new Error(`Unknown reading cell: ${cell}`);
@@ -46,7 +50,8 @@ export type ReadingFlags = Record<ReadingFlagId, boolean | null>;
 export const NEAR_TERM_START_MINUTES = 3 * 1440;
 const CLIMATE_EASED_MIN = 2;
 
-function flagsAt(pillars: PillarsResult, birthKst: ParsedBirthDateTime): ReadingFlags {
+/** 기둥이 다 정해진 명식의 깃발. 시각을 모르는 사람에게는 `readingFlagsOf`를 쓴다. `birthKst`는 resolveBirthKst(input). */
+export function readingFlagsOfChart(pillars: PillarsResult, birthKst: ParsedBirthDateTime): ReadingFlags {
   const factors = strengthFactorsOf(pillars, birthKst);
   const { season, fire, water } = factors.climate;
   return {
@@ -62,20 +67,40 @@ function flagsAt(pillars: PillarsResult, birthKst: ParsedBirthDateTime): Reading
   };
 }
 
+/** 시각을 모를 때 대어 볼 그날의 시각들 — 삼십 분마다, 그리고 하루의 끝. */
+const DAY_TIMES: readonly string[] = [
+  ...Array.from({ length: 48 }, (_, slot) => `${String(slot >> 1).padStart(2, "0")}:${slot % 2 ? "30" : "00"}`),
+  "23:59"
+];
+
+/** 시각을 모르는 입력이 그날 가질 수 있는 명식들. 엔진이 받지 않는 시각(서머타임으로 건너뛴 시각 등)은 뺀다. */
+function possibleCharts(input: BirthInput): Array<{ pillars: PillarsResult; birthKst: ParsedBirthDateTime }> {
+  return DAY_TIMES.flatMap((birthTime) => {
+    const timed = { ...input, birthTime };
+    try {
+      return [{ pillars: calculatePillars(timed), birthKst: resolveBirthKst(timed) }];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** 이 입력의 칸이 정해졌는가. 시각을 알면 언제나 참, 모르면 그날 어느 시각이어도 같은 칸일 때만 참. */
+export function readingCellSettled(input: BirthInput): boolean {
+  if (input.birthTime !== undefined) return true;
+  return new Set(possibleCharts(input).map((chart) => readingCellOf(chart.pillars))).size === 1;
+}
+
 /**
- * 깃발 일곱. 시각을 모르면 그날의 열두 시진을 다 대어 보고, 모두 같은 답일 때만 그 답을 준다
- * (이미 선 깃발은 서고, 시각에 달린 깃발은 null). `birthKst`는 resolveBirthKst(input).
+ * 깃발 일곱. 시각을 모르면 그날의 시각을 다 대어 보고 모두 같은 답일 때만 그 답을 준다
+ * (이미 선 깃발은 서고, 시각에 달린 깃발은 null). 일주가 갈리는 날도 엔진을 그대로 돌려 함께 본다.
  */
-export function readingFlagsOf(pillars: PillarsResult, birthKst: ParsedBirthDateTime): ReadingFlags {
-  if (pillars.time) return flagsAt(pillars, birthKst);
-  // 0 · 2 · … · 22시가 열두 지지를 하나씩 덮고, 23:59가 하루의 끝(절입 거리)을 덮는다.
-  const moments = [...BRANCHES.map((_, index) => ({ hour: index * 2, minute: 0 })), { hour: 23, minute: 59 }];
-  const readings = moments.map(({ hour, minute }) =>
-    flagsAt({ ...pillars, time: timePillarForDay(pillars.day.stem as Stem, hour, minute) }, { ...birthKst, hour, minute })
-  );
+export function readingFlagsOf(input: BirthInput): ReadingFlags {
+  if (input.birthTime !== undefined) return readingFlagsOfChart(calculatePillars(input), resolveBirthKst(input));
+  const readings = possibleCharts(input).map((chart) => readingFlagsOfChart(chart.pillars, chart.birthKst));
   return Object.fromEntries(
     READING_FLAG_IDS.map((id) => {
-      const first = (readings[0] as ReadingFlags)[id];
+      const first = readings[0]?.[id] ?? null;
       return [id, readings.every((reading) => reading[id] === first) ? first : null];
     })
   ) as ReadingFlags;
