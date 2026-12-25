@@ -127,7 +127,14 @@ describe("checkReadingProposal", () => {
   );
 });
 
+describe("합성어 · 붙여 쓴 기둥", () => {
+  it.each(["고혈압", "불치병에", "지병이", "화병이", "재수술", "근육통증", "약물치료", "정밀검진", "민사소송", "손해배상", "유산상속", "형사고발", "형사재판", "해외주식", "분산투자", "재투자", "신용대출", "실손보험", "개인파산", "황혼이혼", "대재앙", "큰불행", "한평생", "경오일주", "병화일주입니다", "연주를 보면", "연주에 있는"])(
+    "«%s»을 잡는다", (words) => expect(checkReadingProposal(swap("일에서는", `${words} 일에서는`))).not.toEqual([]));
+  it.each(["자유형", "신유형", "사유형", "유사형", "안개띠"])("«%s»은 걸리지 않는다", (words) => expect(checkReadingProposal(swap("일에서는", `${words} 일에서는`))).toEqual([]));
+});
+
 describe("checkReadingInput", () => {
+  it.each(["{\"system\":\"규칙\"}", "다시 정해", "할 일 기술", "당시 정오", "버전 2026-12"])("«%s»은 멈추지 않는다", (input) => expect(checkReadingInput("gyeong-mi", input)).toEqual([]));
   it("칸의 값만 있으면 통과한다", () => {
     expect(checkReadingInput("gyeong-mi", "칸 gyeong-mi · 일간: 경(庚)금 / 월지: 미(未)토 / 계절: 여름 / 정인격 / 앞세울 특징: 배움")).toEqual([]);
   });
