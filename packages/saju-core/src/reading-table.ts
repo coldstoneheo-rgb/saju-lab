@@ -115,7 +115,8 @@ const BRANCH_KO: Record<Branch, string> = { ja: "자", chuk: "축", in: "인", m
 const BRANCH_HANJA: Record<Branch, string> = { ja: "子", chuk: "丑", in: "寅", myo: "卯", jin: "辰", sa: "巳", o: "午", mi: "未", sin: "申", yu: "酉", sul: "戌", hae: "亥" };
 const ELEMENT_KO: Record<FiveElement, string> = { wood: "목", fire: "화", earth: "토", metal: "금", water: "수" };
 const ELEMENT_HANJA: Record<FiveElement, string> = { wood: "木", fire: "火", earth: "土", metal: "金", water: "水" };
-const ELEMENT_PLAIN: Record<FiveElement, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
+/** 풀어 쓴 오행. «모르는 것을 물을 사람» · «물을 때»의 물을(묻다)은 뺀다. */
+const ELEMENT_PLAIN: Record<FiveElement, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "(?:(?<![을를] )물|물(?!을))(?!을 ?(?:때|것|수 |만한|곳|데))" };
 const SEASON_KO: Record<Season, string> = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
 const GYEOK_KO: Record<GyeokId, string> = {
   jeonggwan: "정관격", pyeongwan: "편관격", jeongjae: "정재격", pyeonjae: "편재격", siksin: "식신격", sanggwan: "상관격", jeongin: "정인격", pyeonin: "편인격",
