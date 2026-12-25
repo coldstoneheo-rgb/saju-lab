@@ -188,7 +188,8 @@ function foreignTerms(text: string, facts: ReadingCellFacts): string[] {
 /** 낱말의 머리에서만 잡는다 — «희망하는»의 망하 · «대화를 부»의 화를 부처럼 다른 낱말의 속은 걸리지 않게. */
 const head = (...bodies: string[]): RegExp => new RegExp(`(?<![가-힣])(?:${bodies.join("|")})`, "g");
 
-const LIMIT_RULES: ReadonlyArray<{ id: string; pattern: RegExp }> = [
+/** 함수로 두는 까닭 = 아무도 부르지 않는 동안 웹 묶음에서 빠지게(화면 묶음 불변). */
+const limitRules = (): Array<{ id: string; pattern: RegExp }> => [
   { id: "강약 · 용신", pattern: head(
     "신강", "신약(?!속)", "강약", "용신", "희신", "기신", "득령", "득지", "득세", "통근", "억부", "조후", "뿌리[가는도]? ?[^.!?\\n]{0,6}(?:얕|깊|약하|없|튼튼)",
     "(?:일간|사주|명식)[이가은는도]? ?(?:매우 |꽤 |아주 )?(?:강|약|세|센)", "(?:강한|약한|센) (?:사주|일간|명식)"
@@ -284,7 +285,7 @@ export function checkReadingProposal(value: unknown, options: ReadingCheckOption
   const prose = `${text}\n${filled(lead["why"]) ? lead["why"] : ""}`;
   for (const term of foreignTerms(prose, facts)) out.push(finding("basis", cell, `칸의 값이 아님 — ${term}`));
 
-  for (const rule of LIMIT_RULES) for (const hit of prose.matchAll(rule.pattern)) out.push(finding("limits", cell, `${rule.id} «${hit[0]}»`));
+  for (const rule of limitRules()) for (const hit of prose.matchAll(rule.pattern)) out.push(finding("limits", cell, `${rule.id} «${hit[0]}»`));
   for (const hit of findFinanceSolicitation(prose)) out.push(finding("limits", cell, `재무 권유(${hit.ruleId}) «${hit.match}»`));
   return out;
 }
