@@ -129,6 +129,16 @@ describe("readingFlagsOf", () => {
 });
 
 describe("readingCellSettled", () => {
+  it("절입 순간과 다음 눈금 사이에만 있는 답도 놓치지 않는다", () => {
+    expect(readingFlagsOf(birth("1988-07-07", "07:45")).monthBranchFrame).toBe(true);
+    expect(readingFlagsOf(birth("1988-07-07")).monthBranchFrame).toBeNull();
+  });
+
+  it("잘못된 입력은 시각을 몰라도 던진다", () => {
+    expect(() => readingFlagsOf(birth("1990-13-40"))).toThrow();
+    expect(() => readingCellSettled(birth("1990-13-40"))).toThrow();
+  });
+
   it.each([
     ["보통 날", birth("1985-05-20"), true], ["시각을 앎", birth("1988-05-09", "00:30"), true],
     ["서머타임", birth("1988-05-09"), false], ["UTC+8:30", birth("1958-03-20"), false],

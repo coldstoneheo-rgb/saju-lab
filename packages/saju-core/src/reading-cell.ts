@@ -68,22 +68,44 @@ export function readingFlagsOfChart(pillars: PillarsResult, birthKst: ParsedBirt
   };
 }
 
-/** 시각을 모를 때 대어 볼 그날의 시각들 — 삼십 분마다, 그리고 하루의 끝. */
-const dayTimes = (): string[] => [
-  ...Array.from({ length: 48 }, (_, slot) => `${String(slot >> 1).padStart(2, "0")}:${slot % 2 ? "30" : "00"}`),
-  "23:59"
-];
+interface PossibleChart {
+  minute: number;
+  pillars: PillarsResult;
+  birthKst: ParsedBirthDateTime;
+}
 
-/** 시각을 모르는 입력이 그날 가질 수 있는 명식들. 엔진이 받지 않는 시각(서머타임으로 건너뛴 시각 등)은 뺀다. */
-function possibleCharts(input: BirthInput): Array<{ pillars: PillarsResult; birthKst: ParsedBirthDateTime }> {
-  return dayTimes().flatMap((birthTime) => {
-    const timed = { ...input, birthTime };
+/**
+ * 시각을 모르는 입력이 그날 가질 수 있는 명식들 — 삼십 분마다와 하루의 끝, 그리고 연 · 월 · 일주가 바뀌는 순간의 앞뒤 1분.
+ * 엔진이 받지 않는 시각(서머타임으로 건너뛴 시각 등)은 빼고, 하나도 없으면(잘못된 입력) 엔진의 오류를 그대로 던진다.
+ */
+function possibleCharts(input: BirthInput): PossibleChart[] {
+  const chartAt = (minute: number): PossibleChart => {
+    const timed = { ...input, birthTime: `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}` };
+    return { minute, pillars: calculatePillars(timed), birthKst: resolveBirthKst(timed) };
+  };
+  const tryAt = (minute: number): PossibleChart[] => {
     try {
-      return [{ pillars: calculatePillars(timed), birthKst: resolveBirthKst(timed) }];
+      return [chartAt(minute)];
     } catch {
       return [];
     }
+  };
+  const datePart = ({ pillars }: PossibleChart): string => JSON.stringify([pillars.year, pillars.month, pillars.day]);
+  const samples = [...Array.from({ length: 48 }, (_, slot) => slot * 30), 1439].flatMap(tryAt);
+  if (samples.length === 0) return [chartAt(720)];
+  const edges = samples.slice(1).flatMap((after, index) => {
+    let low = samples[index] as PossibleChart;
+    let high = after;
+    if (datePart(low) === datePart(high)) return [];
+    while (high.minute - low.minute > 1) {
+      const middle = tryAt((low.minute + high.minute) >> 1)[0];
+      if (!middle) break;
+      if (datePart(middle) === datePart(low)) low = middle;
+      else high = middle;
+    }
+    return [low, high];
   });
+  return [...samples, ...edges];
 }
 
 /** 이 입력의 칸이 정해졌는가. 시각을 알면 언제나 참, 모르면 그날 어느 시각이어도 같은 칸일 때만 참. */
