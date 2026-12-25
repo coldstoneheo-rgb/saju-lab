@@ -174,10 +174,10 @@ describe("fiveElementTiesOf", () => {
 });
 
 describe("기본 응답 불변", () => {
-  it("응답 · 리포트 · 계산 파일은 reading-cell을 부르지 않는다(index.ts의 내보내기만)", () => {
+  it("응답 · 리포트 · 계산 파일은 reading-cell을 부르지 않는다(index.ts의 내보내기와 reading-table만)", () => {
     const importers = readdirSync(HERE, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
       .filter((file) => /from "[^"]*reading-cell\.js"/.test(readFileSync(resolve(HERE, file), "utf8")));
-    expect(importers).toEqual(["index.ts"]);
+    expect(importers.sort()).toEqual(["index.ts", "reading-table.ts"]);
   });
 });
