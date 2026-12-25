@@ -22,7 +22,7 @@ This paid product must sell depth, organization, and convenience. It must not se
 - Do not implement checkout, payment provider integration, login, account storage, or server-side report history in this phase.
 - Do not provide investment, medical, legal, or guaranteed life-outcome advice.
 - Do not hide confidence, disclaimer, missing birth-time impact, or calculation transparency behind payment.
-- Do not introduce AI-assisted interpretation without explicit AI disclosure and a separate policy review.
+- Do not add AI-written text to the paid report. The 2026-12-25 policy review (`docs/AI_INTERPRETATION_POLICY.md`) allows pre-written AI text for the free report body only, with explicit disclosure; the paid report stays rules-only, and live AI calls stay disallowed.
 
 ## 4. Target Users
 
@@ -227,7 +227,7 @@ Phase 5D implementation baseline:
 - `docs/PAID_CHECKOUT_READINESS.md` is the checkout-readiness source of truth.
 - The app may show a paid detailed-report preview, but it should not present a live purchase action until readiness gates are complete.
 - The first paid SKU should remain a one-time local-download product unless the data-retention decision intentionally changes that boundary.
-- Account storage, saved report history, subscription billing, AI interpretation, and server-side report history remain out of scope.
+- Account storage, saved report history, subscription billing, AI-written text in the paid report, live AI calls, and server-side report history remain out of scope.
 - The paid preview should tell users that privacy, refund/contact, payment provider, and data-retention decisions must be ready before checkout opens.
 
 Phase 5E implementation baseline:

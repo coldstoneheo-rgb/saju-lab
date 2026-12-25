@@ -2,12 +2,12 @@
 
 This contract defines the first safe payload shape for AI-assisted interpretation. It is intentionally narrow: AI expands interpretation language only after `saju-core` has produced deterministic calculation and rules-only report structure.
 
-No LLM API call is implemented by this document.
+No LLM API call is implemented by this document. It applies to the Saju web app only; the app gateway (`docs/APP_GATEWAY.md`) has its own request contract and does carry birth data. Live calls are currently not allowed (`docs/AI_INTERPRETATION_POLICY.md`), so today the only permitted prompt input is a cell name and its table values, used by operators to write text ahead of time.
 
 ## Source Of Truth
 
 The prompt builder must use:
-- `saju-core` calculated pillars.
+- the reading cell (day master and month branch) derived from `saju-core` calculated pillars.
 - rules-only `ReportV1` or `PaidReportV1` section summaries.
 - confidence level.
 - missing-data notes.
@@ -26,7 +26,7 @@ Allowed fields:
 
 | Field | Purpose |
 | --- | --- |
-| `pillars` | Provide calculated year, month, day, and optional time pillar labels. |
+| `cell` | Provide the day master and month branch only. The full set of pillars is not sent: 99.97% of sampled four-pillar sets point back to one birth date. |
 | `confidence` | Preserve uncertainty language. |
 | `timeKnown` | Explain whether time-based interpretation is limited. |
 | `reportSections` | Provide rules-only section summaries and action suggestions. |
@@ -38,6 +38,7 @@ Allowed fields:
 Forbidden fields:
 - raw birth date.
 - raw birth time.
+- all four pillars, or any set of pillars that narrows down a birth date.
 - sex.
 - timezone as raw user input.
 - name.

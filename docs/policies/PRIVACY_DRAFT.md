@@ -41,6 +41,16 @@ Current product direction:
 - local HTML and PDF-ready HTML downloads are created on the user's device.
 - filenames should not include birth date, birth time, sex, or other unnecessary personal data.
 
+## Visit Statistics (off — text to add when it is turned on)
+
+The page includes the Vercel Web Analytics component, but on 2026-12-25 the project returned `Web Analytics not found`, so it appears to be switched off. The user-facing notice therefore says nothing about visit statistics yet.
+
+If the owner turns it on, add this line to `/policies/privacy` («현재 MVP에서 처리하는 정보», `apps/web/src/policy-pages.ts`) in the same release:
+
+> 어느 화면을 몇 번 열었는지 세기 위해 방문 통계(Vercel Web Analytics)를 사용합니다. 입력한 생년월일과 출생시간, 리포트 내용은 통계에 보내지 않습니다.
+
+Before publishing that line, check two things: what the provider collects at that time (page address, referrer, device type, country), and that no birth input appears in a page address.
+
 ## Paid Launch Requirements
 
 Before live checkout:
