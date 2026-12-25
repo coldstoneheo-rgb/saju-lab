@@ -175,7 +175,7 @@ function foreignTerms(text: string, facts: ReadingCellFacts): string[] {
   collect(word(union(Object.values(GOD_GROUP_KO).filter((group) => group !== GOD_GROUP_KO[facts.monthTenGod]))), "십신");
 
   // 일간과 월지만 본 글이 말할 수 없는 자리.
-  collect(/(?:연주|년주|월주|일주|시주|일지|시지|연지|년지|시간대? 기둥|네 기둥|여덟 글자|대운|세운|삼합|방합|육합|간합|반합|상충|삼형|신살|도화살?|역마살?|공망|화개|천을귀인|합과 충|충이 |지장간)/g, "칸 밖");
+  collect(/(?:연주|년주|월주|일주|시주|일지|시지|연지|년지|시간대? 기둥|네 기둥|여덟 글자|대운|(?<![가-힣])세운(?=\(|이란|운|의 흐름)|삼합|방합|육합|간합|반합|상충|삼형|신살|도화살?|역마살?|공망|화개|천을귀인|합과 충|충이 |지장간)/g, "칸 밖");
   return [...found];
 }
 
