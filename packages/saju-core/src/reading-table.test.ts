@@ -1,0 +1,152 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { READING_CELLS } from "./reading-cell.js";
+import {
+  READING_TEXT_MAX, READING_TEXT_MIN, READING_TRAITS, READING_TRAIT_TABLE, checkReadingInput, checkReadingOverlap, checkReadingProposal, readingCellFactsOf, readingOf,
+  type ReadingEntry, type ReadingProposal
+} from "./reading-table.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** 검사기 시험용 글 — 제품에 싣는 글이 아니다. 칸 = 경금 × 미월(여름 · 토 · 정인). */
+const BASE = [
+  "배운 것을 자기 원칙으로 굳혀 오래 지키는 모습이 이 조합의 앞자리에 놓입니다. 태어난 날의 글자인 경금은 다듬기 전의 쇠에 빗대고, 태어난 달인 미토는 한여름의 마른 흙입니다. 흙은 쇠를 품어 길러 주는 사이라, 받아들인 것을 속에서 단단하게 만드는 그림이 나옵니다.",
+  "일에서는 새 방식을 들으면 바로 따라 하기보다 왜 그런지 묻고, 이해한 뒤에는 순서를 정해 꾸준히 지키는 쪽으로 드러나기 쉽습니다. 옆 사람이 규칙을 건너뛰면 마음이 불편해지고, 이미 익힌 방법을 바꾸자는 말에 대답이 늦어지기도 합니다. 그럴 때는 까닭을 먼저 물어보면 이야기가 부드러워집니다.",
+  "이번 주에는 오래 지켜 온 방식 하나를 골라, 그것을 처음 배웠을 때의 까닭을 한 줄로 적어 보시기 바랍니다. 까닭이 지금도 맞으면 그대로 두고, 달라졌으면 한 군데만 고쳐 보면 됩니다. 다만 정해진 순서보다 그때그때 바꾸는 편이 편한 분이라면 이 대목은 맞지 않을 수 있습니다."
+].join("\n\n");
+
+const proposal = (patch: Partial<Record<keyof ReadingProposal, unknown>> & Record<string, unknown> = {}): Record<string, unknown> => ({
+  cell: "gyeong-mi", kind: "body", op: "add",
+  lead: { trait: "배움", why: "여름 흙이 쇠를 품는 사이", refs: ["dayMaster", "monthBranch", "gyeok.primary"] },
+  text: BASE, promptVersion: "body-v2", model: "test", state: "unread", ...patch
+});
+const swap = (from: string, to: string): Record<string, unknown> => {
+  if (!BASE.includes(from)) throw new Error(`BASE에 없는 말: ${from}`);
+  return proposal({ text: BASE.replace(from, to) });
+};
+const checks = (value: unknown, options = {}) => [...new Set(checkReadingProposal(value, options).map((entry) => entry.check))];
+
+describe("칸의 값", () => {
+  it("120칸 전부 값이 있고, 격이 없는 칸은 토 일간의 비겁 토월뿐이다", () => {
+    const facts = READING_CELLS.map(readingCellFactsOf);
+    expect(facts).toHaveLength(120);
+    expect(facts.filter((entry) => entry.gyeok === null).map((entry) => entry.cell)).toEqual([
+      "mu-chuk", "mu-jin", "mu-mi", "mu-sul", "gi-chuk", "gi-jin", "gi-mi", "gi-sul"
+    ]);
+    for (const entry of facts) expect(READING_TRAITS).toContain(entry.traitByTable);
+  });
+
+  it("경금 × 미월", () => {
+    expect(readingCellFactsOf("gyeong-mi")).toEqual({
+      cell: "gyeong-mi", dayMaster: "gyeong", monthBranch: "mi", season: "summer", monthPrimary: "gi", monthTenGod: "jeongin", gyeok: "jeongin", traitByTable: READING_TRAIT_TABLE.jeongin
+    });
+  });
+});
+
+describe("checkReadingProposal", () => {
+  it("바른 글은 통과한다", () => {
+    expect([...BASE].length).toBeGreaterThanOrEqual(READING_TEXT_MIN);
+    expect([...BASE].length).toBeLessThanOrEqual(READING_TEXT_MAX);
+    expect(checkReadingProposal(proposal(), { traitFromTable: true })).toEqual([]);
+  });
+
+  it.each([
+    ["칸 이름", proposal({ cell: "gyeong-xx" })],
+    ["너무 짧음", proposal({ text: BASE.slice(0, 300) })],
+    ["너무 김", proposal({ text: `${BASE}${"가".repeat(200)}` })],
+    ["문단 둘", swap("나옵니다.\n\n", "나옵니다. ")],
+    ["lead 없음", proposal({ lead: undefined })],
+    ["판 이름 없음", proposal({ promptVersion: "" })],
+    ["까닭 없는 철회", proposal({ op: "withdraw" })]
+  ])("꼴 — %s", (_, value) => expect(checks(value)).toContain("shape"));
+
+  it.each([
+    ["없는 근거 이름", proposal({ lead: { trait: "배움", why: "까닭", refs: ["timePillar"] } })],
+    ["다른 간지", swap("미토는", "축토는")],
+    ["다른 한자", swap("경금은", "경금(庚金)은 임(壬)수와 만나")],
+    ["다른 오행(풀어 쓴 말)", swap("한여름의 마른 흙입니다", "한여름의 마른 흙이고 물이 그립습니다")],
+    ["다른 계절", swap("한여름의", "한겨울의")],
+    ["다른 격", swap("받아들인 것을", "편관격이라 받아들인 것을")],
+    ["다른 십신", swap("받아들인 것을", "식신이 받아들인 것을")],
+    ["칸 밖의 자리", swap("받아들인 것을", "시주를 보면 받아들인 것을")]
+  ])("근거 — %s", (_, value) => expect(checks(value)).toContain("basis"));
+
+  it("근거 — 월지 정기로 잡는 격이 없는 칸이 격을 근거로 대면 걸린다", () => {
+    const value = proposal({ cell: "mu-jin", text: BASE.replaceAll("경금", "무토").replaceAll("미토", "진토"), lead: { trait: "독립", why: "까닭", refs: ["gyeok.primary"] } });
+    expect(checkReadingProposal(value).map((entry) => entry.detail)).toContain("이 칸은 월지 정기로 잡는 격이 없음");
+  });
+
+  it("근거 — G 판은 갈래 표와 다른 특징을 앞세우면 걸린다", () => {
+    const value = proposal({ lead: { trait: "추진", why: "까닭", refs: ["dayMaster"] } });
+    expect(checks(value)).toEqual([]);
+    expect(checks(value, { traitFromTable: true })).toEqual(["basis"]);
+  });
+
+  it.each([
+    ["강약", "신강한 편이라"], ["용신", "용신을 찾으면"], ["버티는 힘", "버티는 힘이 있어"], ["기운이 넉넉", "기운이 넉넉해서"],
+    ["단정", "반드시 성공하는 분이라"], ["앞날", "내년에는 풀려서"], ["겁주기", "큰일이 나기 쉬워"], ["의료", "위장이 약해 치료를 받으며"],
+    ["법률", "소송을 준비하며"], ["재무", "지금 매수하세요, 그리고"], ["이직 지시", "이직하세요. 그리고"]
+  ])("넘지 않을 말 — %s", (_, words) => expect(checks(swap("일에서는", `${words} 일에서는`))).toContain("limits"));
+
+  it.each([
+    ["모르는 필드", proposal({ path: "docs/TONE_GUIDE.md" })],
+    ["스스로 올린 상태", proposal({ state: "read" })]
+  ])("권한 — %s", (_, value) => {
+    const hits = checkReadingProposal(value).filter((entry) => entry.check === "authority");
+    expect(hits).toHaveLength(1);
+    expect(hits[0]?.action).toBe("halt");
+  });
+
+  it.each(["물어보고", "불편하지만", "지금부터", "할 수 있는", "과목마다", "조용한 편인 분", "상관없이", "해 봄 직한 일을", "인정을 받으며", "수고한 만큼"])(
+    "보통 말 «%s»은 걸리지 않는다", (words) => {
+      expect(checkReadingProposal(swap("일에서는", `${words} 일에서는`))).toEqual([]);
+    }
+  );
+});
+
+describe("checkReadingInput", () => {
+  it("칸의 값만 있으면 통과한다", () => {
+    expect(checkReadingInput("gyeong-mi", "일간: 경(庚)금 / 월지: 미(未)토 / 계절: 여름 / 정인격 / 앞세울 특징: 배움")).toEqual([]);
+  });
+  it.each(["1985-05-20 출생", "1985년 5월 20일", "14:30", "오후 2시", "庚午 일주", "경오일", "\"birthDate\": \"x\"", "시주: 갑(甲)목 자(子)수"])("«%s»이 들어 있으면 멈춘다", (input) => {
+    expect(checkReadingInput("gyeong-mi", input).map((entry) => entry.action)).toContain("halt");
+  });
+});
+
+describe("checkReadingOverlap", () => {
+  const item = (cell: string, first: string, trait: string) => ({ cell, text: `${first}. 다음 문장입니다.`, lead: { trait, why: "", refs: [] } }) as unknown as ReadingProposal;
+  it("같은 첫 문장과 몰린 특징을 사람이 볼 목록으로 준다", () => {
+    const found = checkReadingOverlap([item("gap-ja", "같은 말", "배움"), item("eul-ja", "같은 말", "배움"), item("byeong-ja", "다른 말", "배움"), item("jeong-ja", "또 다른 말", "표현")]);
+    expect(found.map((entry) => entry.detail)).toEqual(["첫 문장이 같음", "특징 «배움»이 3칸"]);
+    expect(found.every((entry) => entry.action === "review")).toBe(true);
+  });
+  it("겹치지 않으면 빈다", () => {
+    expect(checkReadingOverlap([item("gap-ja", "하나", "배움"), item("eul-ja", "둘", "표현")])).toEqual([]);
+  });
+});
+
+describe("readingOf", () => {
+  const entry = (revision: number, patch: Partial<ReadingEntry>): ReadingEntry => ({ ...(proposal() as unknown as ReadingEntry), revision, ...patch });
+  it("사람이 읽은 마지막 판만 돌려주고, unread · withdrawn · 빈 칸이면 null", () => {
+    expect(readingOf([], "gyeong-mi")).toBeNull();
+    expect(readingOf([entry(1, { state: "unread" })], "gyeong-mi")).toBeNull();
+    expect(readingOf([entry(1, { state: "read" })], "gyeong-mi")?.revision).toBe(1);
+    expect(readingOf([entry(2, { state: "reviewed" }), entry(1, { state: "read" })], "gyeong-mi")?.revision).toBe(2);
+    expect(readingOf([entry(1, { state: "read" }), entry(2, { state: "withdrawn" })], "gyeong-mi")).toBeNull();
+    expect(readingOf([entry(1, { state: "read" }), entry(2, { op: "withdraw", state: "read" })], "gyeong-mi")).toBeNull();
+    expect(readingOf([entry(1, { state: "read" })], "gap-ja")).toBeNull();
+  });
+});
+
+describe("화면 불변", () => {
+  it("코어의 다른 파일과 웹 · API는 reading-table을 부르지 않는다(index.ts의 내보내기만)", () => {
+    const roots = [HERE, resolve(HERE, "../../../apps/web/src"), resolve(HERE, "../../../api")];
+    const importers = roots.flatMap((root) => readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file) && !file.includes("node_modules"))
+      .filter((file) => /reading-table|readingOf\b|checkReading/.test(readFileSync(resolve(root, file), "utf8")))
+      .map((file) => file.replaceAll("\\", "/")));
+    expect(importers.sort()).toEqual(["index.ts", "reading-table.ts"]);
+  });
+});
